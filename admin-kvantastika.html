@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Квантастика · Админ-панель</title>
+<style>
+:root{--bg:#0b1026;--panel:#141a38;--panel2:#1b2248;--acc:#7c5cff;--acc2:#22d3ee;--text:#eef1ff;--mut:#9aa2cf;--line:#242c58;--r:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;line-height:1.5}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.mut{color:var(--mut)}
+button{cursor:pointer;font-family:inherit}
+.btn{background:linear-gradient(135deg,var(--acc),#5b8cff);color:#fff;border:0;padding:10px 18px;border-radius:10px;font-weight:700;font-size:14px}
+.btn:hover{filter:brightness(1.15)}
+.ghost{background:transparent;border:1px solid #3a4480;color:var(--text);padding:10px 18px;border-radius:10px;font-size:14px}
+.danger{background:rgba(248,113,113,.12);border:1px solid #8f3f3f;color:#f8a0a0;padding:10px 18px;border-radius:10px;font-size:14px}
+/* login */
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.login-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:38px;width:100%;max-width:400px;text-align:center}
+.login-card .logo{font-size:24px;font-weight:800;margin-bottom:6px}
+.login-card input{width:100%;margin:18px 0 12px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:12px 14px;border-radius:10px;font-size:15px;outline:none}
+.hint{color:var(--mut);font-size:13px;margin-top:14px}
+/* header */
+header{border-bottom:1px solid var(--line);background:rgba(20,26,56,.6)}
+.hd{display:flex;align-items:center;gap:18px;padding:14px 0;flex-wrap:wrap}
+.logo{font-weight:800;font-size:18px}
+nav{display:flex;gap:8px;margin:0 auto;flex-wrap:wrap}
+.tabbtn{background:transparent;border:1px solid transparent;color:var(--mut);padding:9px 16px;border-radius:10px;font-size:14px;position:relative}
+.tabbtn.active{background:var(--panel2);color:#fff;border-color:var(--line)}
+.badge{position:absolute;top:-6px;right:-6px;background:#f87171;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:none;align-items:center;justify-content:center;padding:0 4px}
+.badge.show{display:inline-flex}
+/* stats + table */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:22px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.stat b{font-size:26px;display:block}
+.stat span{color:var(--mut);font-size:13px}
+.filters{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+select,input{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:10px;font-size:14px;outline:none;font-family:inherit}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;font-size:14px}
+th{ text-align:left;padding:12px;color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid #1c2347;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.row-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mini{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:6px 10px;border-radius:8px;font-size:13px}
+.mini:hover{border-color:var(--acc)}
+.mini.acc-made{color:#7ce6b8;border-color:#2c8f68;cursor:default}
+.empty{text-align:center;padding:56px 20px;color:var(--mut)}
+.empty .big{font-size:44px;margin-bottom:10px}
+.st-sel{font-size:13px;padding:6px 8px;border-radius:8px}
+.tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.t-new{background:rgba(124,92,255,.18);color:#c9bcff}
+.t-lesson{background:rgba(34,211,238,.15);color:#7ee7f5}
+.t-done{background:rgba(52,211,153,.15);color:#7ce6b8}
+.t-acc{background:rgba(251,191,36,.15);color:#fbd38d}
+.t-no{background:rgba(248,113,113,.15);color:#fca5a5}
+footer{color:var(--mut);font-size:12px;text-align:center;padding:26px 0}
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(5,8,20,.7);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;width:100%;max-width:480px}
+.modal h3{margin-bottom:16px}
+.frow{margin-bottom:12px}
+.frow label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px}
+.frow input,.frow select{width:100%}
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pw-row{display:flex;gap:8px}
+.pw-row input{flex:1}
+.m-actions{display:flex;gap:10px;margin-top:18px}
+.m-actions .btn{flex:1}
+/* chats */
+.chat-layout{display:grid;grid-template-columns:300px 1fr;gap:16px;margin-top:22px;align-items:start}
+.chat-list{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.chat-item{padding:14px 16px;border-bottom:1px solid #1c2347;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chat-item:hover{background:var(--panel2)}
+.chat-item.active{background:rgba(124,92,255,.18)}
+.chat-item small{display:block;color:var(--mut)}
+.chat-view{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;height:560px}
+.chat-head{padding:14px 18px;border-bottom:1px solid var(--line)}
+#chat-msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:72%;padding:10px 14px;border-radius:14px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-start;background:var(--panel2);border-bottom-left-radius:4px}
+.msg.teacher{align-self:flex-end;background:linear-gradient(135deg,var(--acc),#5b8cff);border-bottom-right-radius:4px}
+.msg small{display:block;opacity:.6;font-size:11px;margin-top:4px}
+.chat-input{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line)}
+.chat-input input{flex:1}
+.empty-chat{margin:auto;text-align:center;color:var(--mut)}
+@media(max-width:760px){.chat-layout{grid-template-columns:1fr}.chat-view{height:480px}.frow2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="login" class="login-wrap">
+<div class="login-card">
+<div class="logo">🪐 Квантастика</div>
+<p class="mut">Админ-панель · заявки, аккаунты, чаты</p>
+<input id="pw" type="password" placeholder="Пароль администратора" onkeydown="if(event.key==='Enter')login()">
+<button class="btn" style="width:100%" onclick="login()">Войти</button>
+<p class="hint">Демо-пароль: <b>admin123</b></p>
+</div>
+</div>
+
+<div id="app" style="display:none">
+<header><div class="wrap hd">
+<div class="logo">🪐 Квантастика · админ-панель</div>
+<nav>
+<button class="tabbtn active" data-tab="req" onclick="tab('req')">📋 Заявки <span id="b-req" class="badge"></span></button>
+<button class="tabbtn" data-tab="acc" onclick="tab('acc')">👤 Аккаунты</button>
+<button class="tabbtn" data-tab="chat" onclick="tab('chat')">💬 Чаты <span id="b-chat" class="badge"></span></button>
+</nav>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="ghost" onclick="openAI()" id="ai-state">🤖 ИИ: вкл · офлайн</button><button class="ghost" onclick="openAI()">⚙️ Настройки ИИ</button><button class="ghost" onclick="exportCsv()">⬇ CSV</button>
+<button class="danger" onclick="clearAll()">Очистить всё</button>
+<button class="ghost" onclick="logout()">Выйти</button>
+</div>
+</div></header>
+
+<main class="wrap">
+
+<section id="tab-req">
+<div class="stats">
+<div class="stat"><b id="s-all">0</b><span>Всего заявок</span></div>
+<div class="stat"><b id="s-new" style="color:#c9bcff">0</b><span>Новые</span></div>
+<div class="stat"><b id="s-today" style="color:#7ee7f5">0</b><span>За сегодня</span></div>
+<div class="stat"><b id="s-acc" style="color:#fbd38d">0</b><span>С аккаунтами</span></div>
+</div>
+<div class="filters">
+<select id="f-status" onchange="renderReqs()">
+<option value="">Все статусы</option><option>Новая</option><option>Урок назначен</option><option>Обработана</option><option>Аккаунт создан</option><option>Отказ</option>
+</select>
+<input id="f-search" placeholder="Поиск: имя, телефон, ребёнок..." style="flex:1;min-width:200px" oninput="renderReqs()">
+</div>
+<div id="req-table"></div>
+</section>
+
+<section id="tab-acc" hidden>
+<div id="acc-table" style="margin-top:22px"></div>
+</section>
+
+<section id="tab-chat" hidden>
+<div class="chat-layout">
+<div class="chat-list" id="chat-list"></div>
+<div class="chat-view">
+<div id="chat-empty" class="empty-chat">Выберите чат слева 💬</div>
+<div id="chat-box" style="display:none;flex-direction:column;flex:1;min-height:0">
+<div class="chat-head"><b id="chat-name"></b><div class="mut" id="chat-sub" style="font-size:13px"></div></div>
+<div id="chat-msgs"></div>
+<div class="chat-input">
+<input id="msg-input" placeholder="Ответить ученику..." onkeydown="if(event.key==='Enter')sendMsg()">
+<button class="btn" onclick="sendMsg()">➤</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+</main>
+<footer>Демо-админ-панель · данные хранятся локально в браузере (localStorage) · автообновление каждые 2 сек</footer>
+</div>
+
+<div id="modal" class="modal-bg" style="display:none">
+<div class="modal">
+<h3>Создать аккаунт ученика</h3>
+<div class="frow"><label>Телефон (логин)</label><input id="m-phone" readonly></div>
+<div class="frow"><label>Пароль</label><div class="pw-row"><input id="m-pass"><button class="mini" type="button" onclick="genPass()">🎲 Сгенерировать</button></div></div>
+<div class="frow2">
+<div class="frow"><label>Родитель</label><input id="m-parent"></div>
+<div class="frow"><label>Ребёнок</label><input id="m-child"></div>
+</div>
+<div class="frow2">
+<div class="frow"><label>Возраст</label><input id="m-age"></div>
+<div class="frow"><label>Курс</label><select id="m-course"></select></div>
+</div>
+<div class="frow"><label>Преподаватель</label><select id="m-teacher"></select></div>
+<div class="m-actions"><button class="btn" onclick="saveAcc()">Создать аккаунт</button><button class="ghost" onclick="closeModal()">Отмена</button></div>
+<p class="mut" style="font-size:12px;margin-top:10px">Логин — телефон родителя. Ученик входит в lk-kvantastika.html по телефону и паролю.</p>
+</div>
+</div>
+
+<div id="grant-modal" class="modal-bg" style="display:none">
+<div class="modal">
+<h3>＋ Начислить ученику</h3>
+<p id="g-who" style="margin:0 0 10px"></p>
+<div class="frow2">
+<div class="frow"><label>Уроки (±)</label><input id="g-lessons" type="number" value="0"></div>
+<div class="frow"><label>Кодкоины (±)</label><input id="g-coins" type="number" value="0"></div>
+</div>
+<div class="frow"><label>Быстро добавить</label>
+<div class="row-actions"><button class="mini" type="button" onclick="lessonQuick()">+1 урок</button><button class="mini" type="button" onclick="grantQuick(5)">+5 ◆</button><button class="mini" type="button" onclick="grantQuick(25)">+25 ◆</button><button class="mini" type="button" onclick="grantQuick(100)">+100 ◆</button></div></div>
+<div class="m-actions"><button class="btn" onclick="doGrant()">Начислить</button><button class="ghost" onclick="closeGrant()">Отмена</button></div>
+<p class="mut" style="font-size:12px">Можно указать отрицательное число, чтобы списать. Ученик увидит уведомление в кабинете.</p>
+</div>
+</div>
+
+<div id="ai-modal" class="modal-bg" style="display:none">
+<div class="modal">
+<h3>⚙️ Настройки ИИ-автоответчика</h3>
+<div class="frow"><label>Источник ответов</label>
+<select id="ai-mode" onchange="aiModeRow()">
+<option value="offline">Встроенный помощник (офлайн, без интернета)</option>
+<option value="pollinations">Онлайн-ИИ Pollinations (бесплатно, без ключа)</option>
+<option value="custom">Свой OpenAI-совместимый API (свой ключ)</option>
+</select></div>
+<div id="row-custom" style="display:none">
+<div class="frow"><label>Адрес API (…/v1/chat/completions)</label><input id="ai-url" placeholder="https://api.openai.com/v1/chat/completions"></div>
+<div class="frow"><label>Ключ API</label><input id="ai-key" type="password" placeholder="sk-..."></div>
+<div class="frow"><label>Модель</label><input id="ai-model" placeholder="gpt-4o-mini"></div>
+</div>
+<div class="frow"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="ai-autoreply" onchange="toggleAI()"> Отвечать ученикам автоматически</label></div>
+<div class="m-actions"><button class="btn" onclick="saveAI()">Сохранить</button><button class="ghost" onclick="testAI()">🧪 Проверить</button><button class="ghost" onclick="closeAI()">Закрыть</button></div>
+<div id="ai-test" class="mut" style="font-size:13px;min-height:18px"></div>
+<p class="mut" style="font-size:12px">Ключ хранится только в этом браузере и никуда не отправляется, кроме выбранного API. Кабинет ученика читает эти же настройки.</p>
+</div>
+</div>
+
+<script>
+var ADMIN_PW='admin123';
+var KEY_APPS='kv_apps',KEY_ACC='kv_accounts',KEY_CHAT='kv_chats';
+var STATUSES=['Новая','Урок назначен','Обработана','Аккаунт создан','Отказ'];
+var COURSES=['2D и 3D-игры','Сайты и вёрстка','Приложения','Нейросети и ИИ','Python с нуля','Roblox Studio'];
+var TEACHERS={
+'Анна':{name:'Анна',role:'Frontend-разработчик',emoji:'👩‍💻',courses:['Сайты и вёрстка','Приложения']},
+'Дмитрий':{name:'Дмитрий',role:'Геймдизайнер',emoji:'👨‍💻',courses:['2D и 3D-игры','Roblox Studio']},
+'Мария':{name:'Мария',role:'Data Scientist',emoji:'👩‍🔬',courses:['Нейросети и ИИ','Python с нуля']}};
+var openAcc=null, curReqId=null, curAcc=null;
+var $=function(s){return document.querySelector(s)};
+function get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function set(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function apps(){return get(KEY_APPS,[])}
+function accs(){return get(KEY_ACC,{})}
+function chats(){return get(KEY_CHAT,{})}
+function digits(s){return (s||'').replace(/\D/g,'')}
+function findAcc(phone){var d=digits(phone),a=accs();for(var k in a){if(digits(k)===d)return {key:k,data:a[k]}}return null}
+function now(){return new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
+function teacherFor(c){for(var k in TEACHERS){if(TEACHERS[k].courses.indexOf(c)>=0)return k}return 'Анна'}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function login(){if($('#pw').value===ADMIN_PW){localStorage.setItem('kv_admin_ok','1');showApp()}else alert('Неверный пароль')}
+function showApp(){$('#login').style.display='none';$('#app').style.display='block';renderAll()}
+function logout(){localStorage.removeItem('kv_admin_ok');location.reload()}
+function tab(name){
+document.querySelectorAll('.tabbtn').forEach(function(b){b.classList.toggle('active',b.dataset.tab===name)});
+['req','acc','chat'].forEach(function(t){$('#tab-'+t).hidden=(t!==name)});
+if(name==='chat'&&openAcc)markRead(openAcc);
+renderAll();
+}
+if(localStorage.getItem('kv_admin_ok'))showApp();
+
+function unread(phone){return (chats()[phone]||[]).filter(function(m){return m.from==='user'&&!m.read}).length}
+function markRead(phone){var c=chats(),ch=false;(c[phone]||[]).forEach(function(m){if(m.from==='user'&&!m.read){m.read=true;ch=true}});if(ch)set(KEY_CHAT,c)}
+
+function statusTag(s){var cl={'Новая':'t-new','Урок назначен':'t-lesson','Обработана':'t-done','Аккаунт создан':'t-acc','Отказ':'t-no'}[s]||'t-new';return '<span class="tag '+cl+'">'+esc(s)+'</span>'}
+
+function renderAll(){renderStats();renderReqs();renderAccs();renderChatList();renderMsgs();renderBadges()}
+
+function renderStats(){
+var a=apps(),today=new Date().toDateString();
+$('#s-all').textContent=a.length;
+$('#s-new').textContent=a.filter(function(r){return r.status==='Новая'}).length;
+$('#s-today').textContent=a.filter(function(r){return new Date(r.date).toDateString()===today}).length;
+$('#s-acc').textContent=a.filter(function(r){return r.status==='Аккаунт создан'}).length;
+}
+function renderBadges(){
+var u=0;var c=chats();for(var k in c){u+=unread(k)}
+var b1=$('#b-chat');b1.textContent=u;b1.classList.toggle('show',u>0);
+var n=apps().filter(function(r){return r.status==='Новая'}).length;
+var b2=$('#b-req');b2.textContent=n;b2.classList.toggle('show',n>0);
+}
+
+function renderReqs(){
+var st=$('#f-status').value,q=($('#f-search').value||'').toLowerCase();
+var list=apps().filter(function(r){
+if(st&&r.status!==st)return false;
+if(q&&(r.parent+' '+r.phone+' '+r.child+' '+(r.course||'')).toLowerCase().indexOf(q)<0)return false;
+return true});
+if(!list.length){$('#req-table').innerHTML='<div class="empty"><div class="big">🪐</div>Заявок пока нет.<br>Отправьте заявку через сайт — она появится здесь автоматически.</div>';return}
+var h='<div style="overflow-x:auto"><table><tr><th>Дата</th><th>Родитель</th><th>Телефон</th><th>Ребёнок</th><th>Возраст</th><th>Курс</th><th>Статус</th><th>Действия</th></tr>';
+list.forEach(function(r){
+var has=findAcc(r.phone);
+h+='<tr><td>'+new Date(r.date).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</td>'
++'<td>'+esc(r.parent)+'</td>'
++'<td><a href="tel:'+r.phone.replace(/[^+\d]/g,'')+'" style="color:var(--acc2)">'+esc(r.phone)+'</a></td>'
++'<td>'+esc(r.child)+'</td><td>'+esc(r.age)+'</td><td>'+esc(r.course)+'</td>'
++'<td><select class="st-sel" onchange="setStatus(\''+r.id+'\',this.value)">'+STATUSES.map(function(s){return '<option'+(s===r.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select><div style="margin-top:6px">'+statusTag(r.status)+'</div></td>'
++'<td><div class="row-actions">'
++(has?'<button class="mini acc-made">✓ Аккаунт есть</button>':'<button class="mini" onclick="openModal(\''+r.id+'\')">👤 Аккаунт</button>')
++'<button class="mini" onclick="delReq(\''+r.id+'\')">🗑</button>'
++'</div></td></tr>'});
+h+='</table></div>';
+$('#req-table').innerHTML=h;
+}
+
+function renderAccs(){
+var a=accs(),keys=Object.keys(a);
+if(!keys.length){$('#acc-table').innerHTML='<div class="empty"><div class="big">👤</div>Аккаунтов пока нет.<br>Создайте аккаунт из заявки на вкладке «Заявки».</div>';return}
+var h='<div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="mini" onclick="zeroAll()">0️⃣ Обнулить всех</button></div>';
+h+='<div style="overflow-x:auto"><table><tr><th>Логин (телефон)</th><th>Пароль</th><th>Ребёнок</th><th>Баланс</th><th>Курс</th><th>Преподаватель</th><th>Урок</th><th>Действия</th></tr>';
+keys.forEach(function(k){
+var d=a[k],u=unread(k),e=k.replace(/'/g,"\\'");
+h+='<tr><td><a href="tel:'+k.replace(/[^+\d]/g,'')+'" style="color:var(--acc2)">'+esc(k)+'</a></td>'
++'<td><code>'+esc(d.pass)+'</code></td><td>'+esc(d.child)+'</td>'
++'<td><b>📊 '+(d.lessons||0)+'</b> урок. · <b>◆ '+(d.coins||0)+'</b></td>'
++'<td>'+esc(d.course)+'</td>'
++'<td>'+TEACHERS[d.teacher].emoji+' '+esc(d.teacher)+'</td>'
++'<td>'+(function(){var lv=live();if(lv&&lv.k===k){var m=Math.round((Date.now()-lv.t0)/60000);return '<span style="color:#2ecc71;white-space:nowrap">🟢 идёт '+m+' мин</span><br><button class="mini" onclick="endLesson()">⏹ Завершить</button>'}return '<button class="mini"'+((d.lessons||0)?'':' disabled style="opacity:.45"')+' onclick="startLesson(\''+e+'\')">▶ Начать</button> <button class="mini" onclick="takeLessons(\''+e+'\')">➖ Снять</button>'})()+'</td>'
++'<td><div class="row-actions"><button class="mini" onclick="openGrant(\''+e+'\')">＋ Начислить</button><button class="mini" onclick="gotoChat(\''+e+'\')">💬 Чат'+(u?' ('+u+')':'')+'</button><button class="mini" onclick="delAcc(\''+e+'\')">🗑</button></div></td></tr>'});
+h+='</table></div>';
+$('#acc-table').innerHTML=h;
+}
+
+function renderChatList(){
+var c=chats(),a=accs();
+var h='';
+Object.keys(a).forEach(function(k){
+var d=a[k],u=unread(k),msgs=c[k]||[],last=msgs.length?msgs[msgs.length-1].text:'';
+h+='<div class="chat-item'+(k===openAcc?' active':'')+'" onclick="openChat(\''+k.replace(/'/g,"\\'")+'\')">'
++'<div><b>'+esc(d.child)+'</b> <small>'+esc(d.teacher)+' · '+esc(k)+'</small><small style="opacity:.7;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(last)+'</small></div>'
++(u?'<span class="tag t-new">'+u+'</span>':'')+'</div>'});
+if(!h)h='<div class="empty" style="padding:24px">Чатов нет.<br>Создайте аккаунт из заявки.</div>';
+$('#chat-list').innerHTML=h;
+}
+
+function openChat(k){openAcc=k;markRead(k);$('#chat-empty').style.display='none';$('#chat-box').style.display='flex';renderAll()}
+function gotoChat(k){tab('chat');openChat(k)}
+function closeChat(){openAcc=null;$('#chat-empty').style.display='block';$('#chat-box').style.display='none';renderAll()}
+
+function renderMsgs(){
+if(!openAcc)return;
+var d=accs()[openAcc];if(!d){closeChat();return}
+$('#chat-name').textContent=d.child+' · '+TEACHERS[d.teacher].emoji+' '+TEACHERS[d.teacher].name;
+$('#chat-sub').textContent=d.course+' · логин: '+openAcc;
+var msgs=chats()[openAcc]||[];
+$('#chat-msgs').innerHTML=msgs.map(function(m){
+return '<div class="msg '+(m.from==='user'?'user':'teacher')+'">'+(m.ai?'🤖 ':'')+esc(m.text)+'<small>'+m.t+'</small></div>'}).join('');
+var box=$('#chat-msgs');box.scrollTop=box.scrollHeight;
+}
+
+function sendMsg(){
+var inp=$('#msg-input'),t=inp.value.trim();
+if(!t||!openAcc)return;
+var c=chats();(c[openAcc]=c[openAcc]||[]).push({from:'teacher',text:t,t:now()});set(KEY_CHAT,c);
+inp.value='';renderChatList();renderMsgs();inp.focus();
+}
+
+function openModal(id){
+curReqId=id;
+var r=apps().find(function(x){return x.id===id});if(!r)return;
+$('#m-phone').value=r.phone;$('#m-parent').value=r.parent;$('#m-child').value=r.child;$('#m-age').value=r.age;
+var cs=COURSES.concat(['Пока не выбрал(а)']);
+$('#m-course').innerHTML=cs.map(function(c){return '<option'+(c===r.course?' selected':'')+'>'+c+'</option>'}).join('');
+fillTeachers();genPass();
+$('#modal').style.display='flex';
+}
+function fillTeachers(){
+var t=teacherFor($('#m-course').value);
+$('#m-teacher').innerHTML=Object.keys(TEACHERS).map(function(k){return '<option'+(k===t?' selected':'')+'>'+k+'</option>'}).join('');
+}
+$('#m-course')&&document.addEventListener('change',function(e){if(e.target.id==='m-course')fillTeachers()});
+function genPass(){
+var abc='abcdefghjkmnpqrstuvwxyz23456789',s='';
+for(var i=0;i<8;i++)s+=abc[Math.floor(Math.random()*abc.length)];
+$('#m-pass').value=s;
+}
+function closeModal(){$('#modal').style.display='none';curReqId=null}
+function saveAcc(){
+var phone=$('#m-phone').value.trim(),pass=$('#m-pass').value.trim(),child=$('#m-child').value.trim(),parent=$('#m-parent').value.trim(),teacher=$('#m-teacher').value;
+if(!pass){alert('Введите пароль');return}
+if(findAcc(phone)){if(!confirm('Аккаунт с таким телефоном уже есть. Перезаписать?'))return}
+var a=accs();
+a[phone]={pass:pass,parent:parent,child:child,age:$('#m-age').value,course:$('#m-course').value,teacher:teacher,lessons:0,coins:0,created:new Date().toISOString()};
+set(KEY_ACC,a);
+var list=apps();var r=list.find(function(x){return x.id===curReqId});
+if(r)r.status='Аккаунт создан';set(KEY_APPS,list);
+var c=chats();
+if(!(c[phone]||[]).length){
+c[phone]=[{from:'teacher',text:'Привет, '+child+'! Я '+TEACHERS[teacher].name+' — твой преподаватель в «Квантастике». Будем создавать проекты на курсе «'+$('#m-course').value+'». Если будут вопросы — пиши сюда! 🚀',t:now()}];
+set(KEY_CHAT,c);
+}
+closeModal();renderAll();
+}
+
+function setStatus(id,st){var a=apps();var r=a.find(function(x){return x.id===id});if(r){r.status=st;set(KEY_APPS,a);renderAll()}}
+function delReq(id){if(!confirm('Удалить заявку?'))return;set(KEY_APPS,apps().filter(function(r){return r.id!==id}));renderAll()}
+function delAcc(k){if(!confirm('Удалить аккаунт и переписку '+k+'?'))return;
+var a=accs();delete a[k];set(KEY_ACC,a);
+var c=chats();delete c[k];set(KEY_CHAT,c);
+if(openAcc===k)closeChat();
+renderAll()}
+function clearAll(){
+if(!confirm('Удалить ВСЕ заявки, аккаунты и чаты?'))return;
+localStorage.removeItem(KEY_APPS);localStorage.removeItem(KEY_ACC);localStorage.removeItem(KEY_CHAT);
+closeChat();renderAll();
+}
+function exportCsv(){
+var a=apps();
+if(!a.length){alert('Заявок пока нет');return}
+var rows=[['Дата','Родитель','Телефон','Ребёнок','Возраст','Курс','Статус']];
+a.forEach(function(r){rows.push([new Date(r.date).toLocaleString('ru-RU'),r.parent,r.phone,r.child,r.age,r.course,r.status])});
+var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(';')}).join('\r\n');
+var b=new Blob([csv],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(b),l=document.createElement('a');
+l.href=u;l.download='kvantastika-zayavki.csv';l.click();URL.revokeObjectURL(u);
+}
+
+/* --- начисления --- */
+function grants(){return get('kv_grants',[])}
+function addGrant(phone,text){var g=grants();g.push({phone:phone,text:text,t:now(),seen:false});set('kv_grants',g)}
+function openGrant(k){curAcc=k;var d=accs()[k];if(!d)return;
+$('#g-who').textContent=d.child+' · '+k;
+$('#g-lessons').value=0;$('#g-coins').value=0;
+$('#grant-modal').style.display='flex'}
+function grantQuick(n){var i=$('#g-coins');i.value=(parseInt(i.value)||0)+n}
+function lessonQuick(){var i=$('#g-lessons');i.value=(parseInt(i.value)||0)+1}
+function doGrant(){
+if(!curAcc)return;
+var l=parseInt($('#g-lessons').value)||0,c=parseInt($('#g-coins').value)||0;
+if(!l&&!c){alert('Укажите хотя бы одно число');return}
+var a=accs();a[curAcc].lessons=(a[curAcc].lessons||0)+l;a[curAcc].coins=(a[curAcc].coins||0)+c;set(KEY_ACC,a);
+var p=[];if(l)p.push((l>0?'+':'')+l+' урок(ов)');if(c)p.push((c>0?'+':'')+c+' кодкоинов');
+addGrant(curAcc,p.join(', '));
+closeGrant();renderAll();
+}
+function zeroAll(){if(!confirm('Обнулить балансы у ВСЕХ учеников?'))return;var a=accs();for(var k in a){a[k].lessons=0;a[k].coins=0}set(KEY_ACC,a);renderAll()}
+function closeGrant(){$('#grant-modal').style.display='none';curAcc=null}
+/* --- настройки ИИ --- */
+function aiCfg(){return{mode:localStorage.getItem('kv_ai_mode')||'offline',url:localStorage.getItem('kv_ai_url')||'',key:localStorage.getItem('kv_ai_key')||'',model:localStorage.getItem('kv_ai_model')||'gpt-4o-mini'}}
+function openAI(){var c=aiCfg();$('#ai-mode').value=c.mode;$('#ai-url').value=c.url;$('#ai-key').value=c.key;$('#ai-model').value=c.model;$('#ai-autoreply').checked=localStorage.getItem('kv_ai_on')!=='0';aiModeRow();$('#ai-modal').style.display='flex';renderAIState()}
+function aiModeRow(){$('#row-custom').style.display=$('#ai-mode').value==='custom'?'block':'none'}
+function saveAI(){localStorage.setItem('kv_ai_mode',$('#ai-mode').value);localStorage.setItem('kv_ai_url',$('#ai-url').value.trim());localStorage.setItem('kv_ai_key',$('#ai-key').value.trim());localStorage.setItem('kv_ai_model',$('#ai-model').value.trim());closeAI();renderAIState()}
+function closeAI(){$('#ai-modal').style.display='none'}
+function testAI(){
+var out=$('#ai-test');out.textContent='Проверяю...';
+var mode=$('#ai-mode').value;
+if(mode==='offline'){out.textContent='✅ Встроенный помощник всегда готов';return}
+if(mode==='pollinations'){
+fetch('https://text.pollinations.ai/'+encodeURIComponent('Ответь одним словом: работает?')).then(function(r){return r.text()}).then(function(t){out.textContent='✅ Онлайн-ИИ отвечает: '+t.trim().slice(0,60)}).catch(function(){out.textContent='❌ Сервис недоступен (нужен интернет)'});return}
+var url=$('#ai-url').value.trim();
+if(!url){out.textContent='❌ Укажите адрес API';return}
+fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+$('#ai-key').value.trim()},body:JSON.stringify({model:$('#ai-model').value.trim()||'gpt-4o-mini',messages:[{role:'user',content:'Ответь одним словом: работает?'}]})}).then(function(r){return r.json()}).then(function(j){var t=j.choices&&j.choices[0]&&j.choices[0].message?j.choices[0].message.content:'(нет ответа)';out.textContent='✅ API отвечает: '+String(t).slice(0,60)}).catch(function(){out.textContent='❌ Не удалось подключиться: проверьте адрес и ключ'});}
+function renderAIState(){var c=aiCfg();var el=$('#ai-state');if(el)el.textContent=(localStorage.getItem('kv_ai_on')!=='0'?'🤖 ИИ: вкл':'🤖 ИИ: выкл')+' · '+(c.mode==='offline'?'офлайн-помощник':c.mode==='pollinations'?'Pollinations':'свой API')}
+function toggleAI(){localStorage.setItem('kv_ai_on',$('#ai-autoreply').checked?'1':'0');renderAIState()}
+
+/* --- живой урок --- */
+function live(){var lv=get('kv_live',null);if(lv&&lv.k&&lv.t0&&Date.now()-lv.t0>2*3600*1000){set('kv_live',null);return null}return lv}
+function startLesson(k){var a=accs();if(!a[k])return;if((a[k].lessons||0)<1){alert('У этого ученика 0 уроков — сначала начислите уроки');return}if(live()){alert('Урок уже идёт у другого ученика — сначала завершите его');return}set('kv_live',{k:k,t0:Date.now()});renderAll()}
+function endLesson(){var lv=live();if(!lv)return;var a=accs();if(a[lv.k]){a[lv.k].lessons=Math.max(0,(a[lv.k].lessons||0)-1);set(KEY_ACC,a);addGrant(lv.k,'✅ Урок завершён · −1 урок')}set('kv_live',null);renderAll()}
+function takeLessons(k){var n=prompt('Сколько уроков снять у ученика?','1');if(n===null)return;n=parseInt(n)||0;if(n<=0){alert('Введите положительное число');return}var a=accs();if(!a[k])return;a[k].lessons=Math.max(0,(a[k].lessons||0)-n);set(KEY_ACC,a);addGrant(k,'➖ Снято уроков: '+n);renderAll()}
+setInterval(renderAll,2000);
+</script>
+</body>
+</html>
